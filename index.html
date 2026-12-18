@@ -2,31 +2,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Video</title>
-    <style>
-        body {
-            margin: 0;
-            background: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        iframe {
-            width: 90%;
-            max-width: 900px;
-            aspect-ratio: 16 / 9;
-            border: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Video Player</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    font-family: Arial, sans-serif;
+}
+
+.video-box {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background: #000;
+}
+
+iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+#fullscreenBtn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 13px 22px;
+    background: #fff;
+    color: #111;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 5;
+}
+</style>
 </head>
+
 <body>
+
+<div class="video-box" id="videoBox">
+
     <iframe
-        src="https://www.youtube.com/embed/nzMRajwX-sE?autoplay=1&mute=1&start=5"
-        allow="autoplay; encrypted-media; picture-in-picture"
+        src="https://www.youtube.com/embed/nzMRajwX-sE?autoplay=1&mute=1&playsinline=1"
+        title="YouTube Video"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         allowfullscreen>
     </iframe>
+
+    <button id="fullscreenBtn">
+        ⛶ Full Screen
+    </button>
+
+</div>
+
+<script>
+const videoBox = document.getElementById("videoBox");
+
+document.getElementById("fullscreenBtn").addEventListener("click", async () => {
+    try {
+        await videoBox.requestFullscreen();
+    } catch (error) {
+        console.log("Fullscreen unavailable", error);
+    }
+});
+</script>
+
 </body>
 </html>
