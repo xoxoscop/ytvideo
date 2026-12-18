@@ -6,10 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YouTube Video Player</title>
 
+<!-- Google Tag Manager -->
+<script>
+(function(w,d,s,l,i){
+w[l]=w[l]||[];
+w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+j.async=true;
+j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-W57Z4GW9');
+</script>
+<!-- End Google Tag Manager -->
+
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -25,11 +37,9 @@ body {
     background: #000;
 }
 
-iframe {
+#player {
     width: 100%;
     height: 100%;
-    border: none;
-    display: block;
 }
 
 #fullscreenBtn {
@@ -51,14 +61,17 @@ iframe {
 
 <body>
 
+<!-- Google Tag Manager (noscript) -->
+<noscript>
+<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W57Z4GW9"
+height="0" width="0" style="display:none;visibility:hidden">
+</iframe>
+</noscript>
+<!-- End Google Tag Manager (noscript) -->
+
 <div class="video-box" id="videoBox">
 
-    <iframe
-        src="https://www.youtube.com/embed/nzMRajwX-sE?autoplay=1&mute=1&playsinline=1"
-        title="YouTube Video"
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-        allowfullscreen>
-    </iframe>
+    <div id="player"></div>
 
     <button id="fullscreenBtn">
         ⛶ Full Screen
@@ -67,13 +80,60 @@ iframe {
 </div>
 
 <script>
-const videoBox = document.getElementById("videoBox");
+// Track landing page visit
+window.dataLayer.push({
+    event: 'landing_page_visit',
+    traffic_source: new URLSearchParams(location.search).get('utm_source') || 'direct',
+    traffic_medium: new URLSearchParams(location.search).get('utm_medium') || 'none'
+});
 
-document.getElementById("fullscreenBtn").addEventListener("click", async () => {
+// Load YouTube API
+const tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+let player;
+let videoStarted = false;
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+        videoId: 'nzMRajwX-sE',
+        playerVars: {
+            autoplay: 1,
+            mute: 1,
+            playsinline: 1,
+            controls: 1,
+            rel: 0
+        },
+        events: {
+            onReady: function(event) {
+                event.target.mute();
+                event.target.playVideo();
+            },
+            onStateChange: function(event) {
+                if (
+                    event.data === YT.PlayerState.PLAYING &&
+                    !videoStarted
+                ) {
+                    videoStarted = true;
+
+                    window.dataLayer.push({
+                        event: 'youtube_video_start',
+                        video_id: 'nzMRajwX-sE'
+                    });
+                }
+            }
+        }
+    });
+}
+
+// Fullscreen
+document.getElementById('fullscreenBtn')
+.addEventListener('click', async function() {
     try {
-        await videoBox.requestFullscreen();
+        await document.getElementById('videoBox').requestFullscreen();
     } catch (error) {
-        console.log("Fullscreen unavailable", error);
+        console.log(error);
     }
 });
 </script>
